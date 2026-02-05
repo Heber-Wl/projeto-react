@@ -1,38 +1,58 @@
 import { useState } from "react"
 
-export function App() {
-  const [value, setValue] = useState('');
+import { InputAdd } from "./components/inputAdd";
+import { TodoItem } from "./components/TodoItem";
+import { List } from "./components/List";
 
+export function App() {
+  
   const [list, setList] = useState([
-    {id: '1', label: 'Fazer café',},
-    {id: '2', label: 'Fazer café',},
-    {id: '3', label: 'Fazer Almoço'},
-    {id: '4', label: 'Fazer Janta'}
+    {id: '1', label: 'Fazer café', complete: false},
+    {id: '2', label: 'Fazer café', complete: false},
+    {id: '3', label: 'Fazer Almoço', complete: false},
+    {id: '4', label: 'Fazer Janta', complete: false}
   ]);
+
+  const handleAdd = (value: string) => {
+    setList([
+      ...list, 
+      {id: (list.length + 1).toString(), complete: false, label: value}
+    ]);
+  }
+
+  const handleRemove = (id: string) => {
+    setList([
+      ...list.filter(item => item.id !== id),
+    ])
+  }
+
+  const handleComplete = (id: string) => {
+    setList([
+      ...list.map(item => ({
+        ...item,
+        complete: item.id === id ? true : item.complete
+      }))
+    ])
+  }
 
   return (
     <div>
+      <InputAdd onAdd={handleAdd} />
 
-      <input value={value} onChange={(e) => setValue(e.target.value)} type="text" />
-
-      <button onClick={() => {
-        setList([...list, { id: (list.length + 1).toString(), label: value }]);
-        setValue('');
-      }}>
-        Adicionar
-      </button>
-
-      <ol>
+      <List>
         {list.map((listItem) => (
-          <li key={listItem.id}>
-            {listItem.label}
+          <TodoItem 
+            key={listItem.id}
             
-            <button onClick={() => setList([...list.filter(item => item.id !== listItem.id)])}>
-              Remover
-            </button>
-          </li>
+            id={listItem.id}
+            label={listItem.label}
+            complete={listItem.complete}
+
+            onComplete={() => handleComplete(listItem.id)}
+            onRemove={() => handleRemove(listItem.id)}
+          />
         ))}
-      </ol>
+      </List>
     </div>
-  )
+  );
 }
